@@ -1,7 +1,7 @@
 from setuptools import setup, find_packages
 
 setup(
-    name="cleanthatdataup",  # check this name is free on pypi.org
+    name="cleanthatdataup",
     version="0.1.0",
     author="DS2C-Group 2",
     description="An object-oriented toolkit for cleaning, profiling and plotting data",
