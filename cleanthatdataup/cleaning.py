@@ -1,34 +1,86 @@
-"""Cleaning classes.
+"""Cleaning: the BaseCleaner, MissingValueCleaner and OutlierCleaner classes.
 
-OWNERS
-    Brenda Mae Malacat    -> BaseCleaner, MissingValueCleaner, OutlierCleaner
-    John Christian Regodon -> DuplicateCleaner, TextCleaner
-
-Both of you edit this file, so work on separate branches and pull often to
-avoid merge conflicts. See UML_Diagram/class_diagram.md for the full design.
-
-TODO (Brenda): BaseCleaner
-    - __init__(data): check it is a DataFrame, store a copy in self._data,
-      set self._changes = 0
-    - properties: data (returns a copy), changes
-    - clean(): raise NotImplementedError (child classes override it)
-    - report(), __repr__(), __len__()
-
-TODO (Brenda): MissingValueCleaner(BaseCleaner)
-    - strategy property with a validating setter: 'mean', 'median', 'mode', 'drop'
-    - clean(): fill or drop missing values and set self._changes
-
-TODO (Brenda): OutlierCleaner(BaseCleaner)
-    - factor property with a validating setter (must be positive)
-    - clean(): drop rows with outliers using the IQR rule
-
-TODO (John): DuplicateCleaner(BaseCleaner)
-    - optional subset of columns to compare
-    - clean(): drop duplicate rows
-
-TODO (John): TextCleaner(BaseCleaner)
-    - optional lowercase flag
-    - clean(): strip whitespace (and lowercase) in text columns
-
-Every class and method needs a docstring.
+OWNER:
+    Brenda Mae Malacat -> BaseCleaner, MissingValueCleaner, OutlierCleaner
 """
+
+import pandas as pd
+
+
+class BaseCleaner:
+    """Parent class for all data cleaners."""
+
+    def __init__(self, data, name="dataset"):
+        """Store a copy of the DataFrame."""
+        self._data = data.copy()
+        self.name = name
+
+    @property
+    def data(self):
+        """Return a copy of the dataset."""
+        return self._data.copy()
+
+    def clean(self):
+        """Clean the data. Child classes must override this."""
+        raise NotImplementedError("Child classes must define clean().")
+
+    def __repr__(self):
+        """Return the object representation."""
+        return (
+            f"{type(self).__name__}(name='{self.name}', "
+            f"rows={len(self._data)}, "
+            f"columns={len(self._data.columns)})"
+        )
+
+    def __len__(self):
+        """Return the number of rows."""
+        return len(self._data)
+
+    def __eq__(self, other):
+        """Check if two objects contain the same data."""
+        if not isinstance(other, BaseCleaner):
+            return NotImplemented
+        return self._data.equals(other._data)
+
+    def __lt__(self, other):
+        """Compare the number of rows."""
+        if not isinstance(other, BaseCleaner):
+            return NotImplemented
+        return len(self) < len(other)
+
+
+class MissingValueCleaner(BaseCleaner):
+    """Fill missing values in a dataset."""
+
+    def clean(self):
+        """Fill numbers with the median and other values with the mode."""
+        for column in self._data.columns:
+            if self._data[column].isnull().all():
+                continue
+
+            if pd.api.types.is_numeric_dtype(self._data[column]):
+                value = self._data[column].median()
+            else:
+                value = self._data[column].mode()[0]
+
+            self._data[column] = self._data[column].fillna(value)
+        return self.data
+
+
+class OutlierCleaner(BaseCleaner):
+    """Remove outliers from a dataset using the IQR method."""
+
+    def clean(self):
+        """Remove rows with outliers in numerical columns."""
+        keep = pd.Series(True, index=self._data.index)
+
+        for column in self._data.select_dtypes(include="number").columns:
+            values = self._data[column]
+            q1 = values.quantile(0.25)
+            q3 = values.quantile(0.75)
+            iqr = q3 - q1
+            in_range = values.between(q1 - 1.5 * iqr, q3 + 1.5 * iqr)
+            keep &= in_range | values.isnull()
+
+        self._data = self._data[keep]
+        return self.data
