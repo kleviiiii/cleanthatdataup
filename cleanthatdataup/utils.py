@@ -11,4 +11,4 @@ TODO: CleaningPipeline
     - __len__, __repr__, and __add__ (join two pipelines with +)
 
 Every class and method needs a docstring.
-"""
+
