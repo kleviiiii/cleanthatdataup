@@ -84,3 +84,57 @@ class OutlierCleaner(BaseCleaner):
 
         self._data = self._data[keep]
         return self.data
+
+class DuplicateCleaner(BaseCleaner):
+    """Removes duplicate rows.
+
+    Args:
+        data (pd.DataFrame): The data to clean.
+        subset (list, optional): Columns to compare. Defaults to all columns.
+    """
+
+    def __init__(self, data, subset=None):
+        super().__init__(data)
+        self._subset = subset
+
+    def clean(self):
+        """Drop duplicate rows, keeping the first occurrence.
+
+        Returns:
+            pd.DataFrame: Data without duplicate rows.
+        """
+        before = len(self._data)
+        self._data = (self._data.drop_duplicates(subset=self._subset)
+                      .reset_index(drop=True))
+        self._changes = before - len(self._data)
+        return self.data
+
+
+class TextCleaner(BaseCleaner):
+    """Strips whitespace and lowercases text columns.
+
+    Args:
+        data (pd.DataFrame): The data to clean.
+        lowercase (bool): Whether to lowercase the text too.
+    """
+
+    def __init__(self, data, lowercase=True):
+        super().__init__(data)
+        self._lowercase = lowercase
+
+    def clean(self):
+        """Standardize text so 'Manila ' and 'manila' match.
+
+        Returns:
+            pd.DataFrame: Data with tidy text columns.
+        """
+        changed = 0
+        for col in self._data.select_dtypes(include=["object", "string"]).columns:
+            original = self._data[col]
+            tidy = original.str.strip()
+            if self._lowercase:
+                tidy = tidy.str.lower()
+            changed += int((original.fillna("") != tidy.fillna("")).sum())
+            self._data[col] = tidy
+        self._changes = changed
+        return self.data
