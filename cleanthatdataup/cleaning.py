@@ -2,6 +2,7 @@
 
 OWNER:
     Brenda Mae Malacat -> BaseCleaner, MissingValueCleaner, OutlierCleaner
+    John Christian Regodon -> DuplicateCleaner, TextCleaner
 """
 
 import pandas as pd
@@ -86,7 +87,7 @@ class OutlierCleaner(BaseCleaner):
         return self.data
 
 class DuplicateCleaner(BaseCleaner):
-    """Removes duplicate rows.
+    """Spots duplicate rows and removes.
 
     Args:
         data (pd.DataFrame): The data to clean.
@@ -94,6 +95,7 @@ class DuplicateCleaner(BaseCleaner):
     """
 
     def __init__(self, data, subset=None):
+        """store data and columns used for duplicates to detect"""
         super().__init__(data)
         self._subset = subset
 
@@ -119,6 +121,7 @@ class TextCleaner(BaseCleaner):
     """
 
     def __init__(self, data, lowercase=True):
+        """store data, lowercased or not"""
         super().__init__(data)
         self._lowercase = lowercase
 
