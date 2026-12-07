@@ -1,6 +1,9 @@
-"""Utilities: the CleaningPipeline class."""
+"""Utilities: the CleaningPipeline class and helper functions."""
 
-from .cleaning import BaseCleaner
+import pandas as pd
+
+from .cleaning import (BaseCleaner, DuplicateCleaner, MissingValueCleaner,
+                       OutlierCleaner, TextCleaner)
 
 
 class CleaningPipeline:
@@ -69,3 +72,46 @@ class CleaningPipeline:
         """Return a string representation of the pipeline."""
         names = [cls.__name__ for cls, _ in self._steps]
         return f"CleaningPipeline({names})"
+
+
+def quick_clean(data):
+    """Clean a DataFrame with the standard sequence of cleaners.
+
+    The steps run in this order: tidy text, drop duplicates, fill missing
+    values, then remove outliers.
+
+    Args:
+        data (pd.DataFrame): The dataset to clean.
+
+    Returns:
+        pd.DataFrame: The cleaned dataset.
+    """
+    pipeline = (
+        CleaningPipeline()
+        .add_step(TextCleaner)
+        .add_step(DuplicateCleaner)
+        .add_step(MissingValueCleaner)
+        .add_step(OutlierCleaner)
+    )
+    return pipeline.run(data)
+
+
+def compare_before_after(before, after):
+    """Summarize how cleaning changed a dataset.
+
+    Args:
+        before (pd.DataFrame): The dataset before cleaning.
+        after (pd.DataFrame): The dataset after cleaning.
+
+    Returns:
+        pd.DataFrame: A table with the row count, missing value count and
+        duplicate row count, before and after.
+    """
+    def counts(df):
+        return [len(df), int(df.isnull().sum().sum()),
+                int(df.duplicated().sum())]
+
+    return pd.DataFrame(
+        {"before": counts(before), "after": counts(after)},
+        index=["rows", "missing_values", "duplicate_rows"],
+    )
