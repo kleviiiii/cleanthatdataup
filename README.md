@@ -2,7 +2,7 @@
 
 An object-oriented Python toolkit for cleaning, profiling and plotting tabular data.
 
-**Status:** Phase 2 (core OOP development). Installation instructions will be added when the package is published.
+**Status:** Phase 4. Installation instructions will be added when the package is published.
 
 ## Planned features
 1. Fill or drop missing values (`MissingValueCleaner`)
