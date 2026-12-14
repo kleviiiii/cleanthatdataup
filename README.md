@@ -126,9 +126,9 @@ DS2C-Group 2
 
 | Member | Role | Main work |
 |---|---|---|
-| Glevy John Avila | Group leader | Repository, `DuplicateCleaner`, `TextCleaner`, helper functions, tests, demo |
+| Glevy John Avila | Group leader | Repository, helper functions, tests, demo |
 | Brenda Mae Malacat | Developer | `BaseCleaner`, `MissingValueCleaner`, `OutlierCleaner` |
-| John Christian Regodon | Developer | `DataProfile` |
+| John Christian Regodon | Developer | `DataProfile`, `DuplicateCleaner`, `TextCleaner`|
 | Rapha Joshua Moreno Jabonilla | Developer | `CleaningPipeline`, `Plotter` |
 
 ## License
